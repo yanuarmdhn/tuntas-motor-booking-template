@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuntas Motor — Booking Servis Motor</title>
+<meta name="description" content="Booking servis motor di Tuntas Motor. Pilih hari, jam masuk pit, dan layanan. Lihat estimasi selesai dan totalnya, lalu salin ringkasan untuk WhatsApp.">
+<style>
+  :root{
+    --putih:#ffffff;
+    --hitam:#111111;
+    --hitam-2:#1c1c1c;
+    --merah:#d92323;
+    --merah-gelap:#b31212;
+    --abu:#5c5c5c;
+    --abu-muda:#f2f2f2;
+    --garis:#d9d9d9;
+    --kuning:#ffd23f;
+    --radius:8px;
+  }
+  *{box-sizing:border-box}html,body{overflow-x:clip}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--putih);
+    color:var(--hitam);
+    font-family:Arial, Helvetica, sans-serif;
+    font-size:16px;
+    line-height:1.55;
+  }
+  a{color:inherit}
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--merah);outline-offset:2px}
+  .wrap{width:min(1180px,100% - 40px);margin:0 auto}
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:var(--putih);
+    border-bottom:3px solid var(--hitam);
+  }
+  .header-in{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;min-height:68px;padding:10px 0;
+  }
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.02em}
+  .brand-mark{
+    display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;
+    background:var(--merah);color:#fff;font-weight:800;font-size:22px;border-radius:4px;
+  }
+  .brand small{display:block;font-size:13px;font-weight:400;color:var(--abu);letter-spacing:0}
+  nav{display:flex;align-items:center;gap:22px}
+  nav a{text-decoration:none;font-weight:700;font-size:15px}
+  nav a:hover{color:var(--merah)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:12px 20px;border:2px solid var(--hitam);border-radius:var(--radius);
+    background:var(--hitam);color:#fff;font-weight:800;text-decoration:none;text-align:center;
+  }
+  .btn:hover{background:var(--hitam-2)}
+  .btn-merah{background:var(--merah);border-color:var(--merah)}
+  .btn-merah:hover{background:var(--merah-gelap)}
+  .btn-putih{background:#fff;color:var(--hitam)}
+  .btn-putih:hover{background:var(--abu-muda)}
+
+  /* Hero */
+  .hero{padding:52px 0 44px}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:36px;align-items:start}
+  h1{font-size:clamp(38px,5.4vw,62px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px}
+  h1 .merah{color:var(--merah)}
+  .lead{font-size:19px;line-height:1.55;margin:0 0 24px;max-width:560px}
+  .hero-aksi{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+  .fakta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .fakta div{border-top:3px solid var(--hitam);padding-top:12px}
+  .fakta strong{display:block;font-size:20px;line-height:1.2}
+  .fakta span{color:var(--abu);font-size:15px}
+
+  /* Papan jadwal */
+  .papan{
+    background:var(--hitam);color:#fff;border-radius:10px;overflow:hidden;
+    box-shadow:10px 10px 0 var(--merah);
+  }
+  .papan-kepala{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:18px 20px;border-bottom:1px solid #3a3a3a;
+  }
+  .papan-kepala h2{margin:0;font-size:21px;letter-spacing:-.01em}
+  .papan-kepala p{margin:2px 0 0;color:#c9c9c9;font-size:15px}
+  .lampu{color:var(--kuning);font-weight:700;font-family:"Courier New",monospace;font-size:15px;white-space:nowrap}
+    .papan table{width:100%;border-collapse:collapse;font-family:"Courier New",monospace}
+  .papan th,.papan td{padding:13px 16px;text-align:left;border-bottom:1px solid #2c2c2c;vertical-align:middle}
+  .papan th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8;font-weight:700}
+  .papan td{font-size:16px}
+  .papan tbody tr{cursor:pointer}
+  .papan tbody tr:hover td{background:#1e1e1e}
+  .papan tbody tr.terpilih td{background:#2a0d0d}
+  .papan tbody tr.terpilih td:first-child{box-shadow:inset 5px 0 0 var(--merah)}
+  .status{font-weight:700}
+  .status.ada{color:#7ee787}
+  .status.ramai{color:var(--kuning)}
+  .papan-kaki{padding:16px 20px;color:#c9c9c9;font-size:15px}
+  .papan-kaki strong{color:#fff}
+
+  /* Bagian umum */
+  section{padding:52px 0}
+  .bagian-abu{background:var(--abu-muda);border-block:1px solid var(--garis)}
+  h2.judul{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
+  .sub{color:var(--abu);font-size:17px;margin:0 0 32px;max-width:720px}
+
+  /* Booking */
+  .booking-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+  .langkah{background:#fff;border:2px solid var(--hitam);border-radius:10px;padding:24px;margin-bottom:20px}
+  .langkah h3{margin:0 0 6px;font-size:21px;display:flex;gap:12px;align-items:baseline}
+  .langkah h3 .no{color:var(--merah);font-family:"Courier New",monospace}
+  .langkah > p{margin:0 0 18px;color:var(--abu)}
+
+  .hari-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .hari{
+    min-height:76px;padding:14px;text-align:left;background:#fff;color:var(--hitam);
+    border:2px solid var(--garis);border-radius:var(--radius);
+  }
+  .hari strong{display:block;font-size:18px}
+  .hari span{display:block;color:var(--abu);font-size:15px;margin-top:2px}
+  .hari:hover{border-color:var(--hitam)}
+  .hari.terpilih{background:var(--hitam);border-color:var(--hitam);color:#fff}
+  .hari.terpilih span{color:#d6d6d6}
+
+  .jam-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .jam{
+    min-height:56px;padding:10px 6px;background:#fff;color:var(--hitam);
+    border:2px solid var(--garis);border-radius:var(--radius);
+    font-family:"Courier New",monospace;font-size:18px;font-weight:700;
+  }
+  .jam small{display:block;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:400;color:var(--abu)}
+  .jam:hover:not(:disabled){border-color:var(--hitam)}
+  .jam.terpilih{background:var(--merah);border-color:var(--merah);color:#fff}
+  .jam.terpilih small{color:#ffd9d9}
+  .jam:disabled{background:var(--abu-muda);color:#9a9a9a;cursor:not-allowed;text-decoration:line-through}
+  .jam:disabled small{text-decoration:none;color:#9a9a9a}
+  .catatan{margin:16px 0 0;color:var(--abu);font-size:15px}
+
+  .layanan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .layanan{
+    display:block;width:100%;min-height:104px;padding:16px;text-align:left;
+    background:#fff;color:var(--hitam);border:2px solid var(--garis);border-radius:var(--radius);
+  }
+  .layanan:hover{border-color:var(--hitam)}
+  .layanan.terpilih{border-color:var(--merah);box-shadow:inset 5px 0 0 var(--merah)}
+  .layanan-atas{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .layanan strong{font-size:18px}
+  .harga{font-weight:800;white-space:nowrap}
+  .layanan p{margin:6px 0 8px;color:var(--abu);font-size:15px}
+  .durasi{font-family:"Courier New",monospace;font-weight:700;font-size:15px}
+
+  .tambahan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tambahan{
+    display:flex;gap:12px;align-items:flex-start;min-height:96px;padding:16px;
+    border:2px solid var(--garis);border-radius:var(--radius);cursor:pointer;background:#fff;
+  }
+  .tambahan:hover{border-color:var(--hitam)}
+  .tambahan.terpilih{border-color:var(--merah);box-shadow:inset 5px 0 0 var(--merah)}
+  .tambahan input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--merah);flex:0 0 auto}
+  .tambahan strong{display:block;font-size:17px}
+  .tambahan span{display:block;color:var(--abu);font-size:15px;margin-top:2px}
+  .tambahan .harga{display:block;margin-top:6px;color:var(--hitam)}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label.field{display:block;font-weight:700}
+  label.field span{display:block;margin-bottom:8px}
+  label.field small{font-weight:400;color:var(--abu)}
+  input[type="text"],textarea{
+    width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--garis);
+    border-radius:var(--radius);background:#fff;color:var(--hitam);font-size:16px;
+  }
+  textarea{min-height:92px;resize:vertical}
+  input[type="text"]:focus,textarea:focus{border-color:var(--hitam);outline:none;box-shadow:0 0 0 3px #f3c1c1}
+  .field-penuh{grid-column:1 / -1}
+
+  /* Ringkasan */
+  .ringkasan{
+    position:sticky;top:96px;background:var(--hitam);color:#fff;border-radius:10px;
+    padding:24px;box-shadow:10px 10px 0 var(--merah);
+  }
+  .ringkasan h3{margin:0 0 4px;font-size:23px}
+  .ringkasan > p{margin:0 0 18px;color:#c9c9c9;font-size:15px}
+  .baris{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:11px 0;border-bottom:1px solid #333;font-size:16px;
+  }
+  .baris span{color:#c9c9c9}
+  .baris strong{text-align:right;font-weight:700}
+  .baris .mono{font-family:"Courier New",monospace}
+  .total{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    padding:18px 0 4px;font-size:17px;
+  }
+  .total strong{font-size:28px;letter-spacing:-.02em}
+  .peringatan{
+    display:none;margin:14px 0 0;padding:12px 14px;border:1px solid var(--kuning);
+    border-radius:var(--radius);color:var(--kuning);font-size:15px;
+  }
+  .peringatan.tampil{display:block}
+  .ringkasan .btn{width:100%;margin-top:20px}
+  .ringkasan .jujur{margin:12px 0 0;color:#c9c9c9;font-size:15px}
+  .pratinjau{margin-top:18px}
+  .pratinjau summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+  .pratinjau pre{
+    white-space:pre-wrap;word-break:break-word;margin:8px 0 0;padding:14px;
+    background:#1e1e1e;border:1px solid #333;border-radius:var(--radius);
+    font-family:"Courier New",monospace;font-size:14px;line-height:1.55;color:#f0f0f0;
+  }
+
+  /* Info bengkel */
+  .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .info{background:#fff;border:2px solid var(--hitam);border-radius:10px;padding:24px}
+  .info h3{margin:0 0 10px;font-size:20px}
+  .info p{margin:0 0 10px;color:#333}
+  .info p:last-child{margin-bottom:0}
+  .info .besar{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .pit-list{margin:0;padding:0;list-style:none}
+  .pit-list li{padding:10px 0;border-bottom:1px solid var(--garis)}
+  .pit-list li:last-child{border-bottom:0;padding-bottom:0}
+  .pit-list strong{font-family:"Courier New",monospace}
+
+  /* FAQ */
+  .faq{max-width:840px}
+  .faq details{border-bottom:2px solid var(--hitam)}
+  .faq summary{
+    min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 0;font-weight:800;font-size:18px;cursor:pointer;list-style:none;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--merah);font-size:26px;line-height:1}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{margin:0 0 18px;color:#333;max-width:760px}
+
+  footer{background:var(--hitam);color:#fff;padding:40px 0}
+  .footer-in{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+  footer p{margin:6px 0 0;color:#c9c9c9;max-width:520px}
+  footer .jam-buka{font-family:"Courier New",monospace;font-size:17px;line-height:1.7}
+  footer .jam-buka strong{color:var(--kuning)}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,80px);
+    width:min(480px,calc(100% - 32px));padding:15px 18px;border-radius:var(--radius);
+    background:var(--hitam);color:#fff;border-left:6px solid var(--merah);
+    font-size:16px;box-shadow:0 12px 32px rgba(0,0,0,.28);
+    opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease;
+  }
+  .toast.tampil{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:960px){
+    nav a:not(.btn){display:none}
+    .hero-grid,.booking-grid{grid-template-columns:1fr}
+    .ringkasan{position:static}
+    .info-grid{grid-template-columns:1fr}
+    .tambahan-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .wrap{width:calc(100% - 32px)}
+    .hero{padding:34px 0 36px}
+    section{padding:40px 0}
+    .brand small{display:none}
+    .fakta{grid-template-columns:1fr}
+    .fakta div{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+    .papan{box-shadow:6px 6px 0 var(--merah)}
+    .papan table,.papan tbody,.papan tr,.papan td{display:block;width:100%}
+    .papan thead{display:none}
+    .papan tbody tr{padding:12px 16px;border-bottom:1px solid #2c2c2c}
+    .papan td{border-bottom:0;padding:2px 0}
+    .papan td::before{
+      content:attr(data-label);display:inline-block;min-width:118px;
+      color:#a8a8a8;font-size:13px;
+    }
+    .papan tbody tr.terpilih td:first-child{box-shadow:none}
+    .papan tbody tr.terpilih{box-shadow:inset 5px 0 0 var(--merah)}
+    .langkah{padding:20px 16px}
+    .hari-grid{grid-template-columns:1fr 1fr}
+    .jam-grid{grid-template-columns:repeat(3,1fr)}
+    .layanan-grid,.form-grid{grid-template-columns:1fr}
+    .ringkasan{box-shadow:6px 6px 0 var(--merah);padding:22px 18px}
+    .hero-aksi .btn{flex:1 1 100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .toast{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <a class="brand" href="#atas" aria-label="Tuntas Motor, kembali ke atas">
+      <span class="brand-mark" aria-hidden="true">T</span>
+      <span>Tuntas Motor<small>Bengkel motor, booking tanpa ribet</small></span>
+    </a>
+    <nav aria-label="Menu utama">
+      <a href="#jadwal">Jadwal pit</a>
+      <a href="#booking">Booking</a>
+      <a href="#info">Info bengkel</a>
+      <a href="#faq">Tanya jawab</a>
+      <a class="btn btn-merah" href="#booking">Pilih jadwal</a>
+    </nav>
+  </div>
+</header>
+
+<main id="atas">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Servis motor, <span class="merah">masuk pit</span> sesuai jam booking.</h1>
+        <p class="lead">Pilih hari dan jamnya di papan jadwal. Kami siapkan pit dan mekaniknya, jadi motor tidak menunggu lama di depan bengkel.</p>
+        <div class="hero-aksi">
+          <a class="btn btn-merah" href="#booking">Booking servis</a>
+          <a class="btn btn-putih" href="#info">Lihat info bengkel</a>
+        </div>
+        <div class="fakta">
+          <div><strong>08.00–19.00</strong><span>Senin sampai Sabtu</span></div>
+          <div><strong>3 pit</strong><span>Servis cepat sampai injeksi</span></div>
+          <div><strong>14 hari</strong><span>Garansi, atau 500 km</span></div>
+        </div>
+      </div>
+
+      <div class="papan" id="jadwal" aria-label="Papan jadwal pit minggu ini">
+        <div class="papan-kepala">
+          <div>
+            <h2>Papan jadwal pit</h2>
+            <p>4–9 Januari 2027 · klik hari untuk memilih</p>
+          </div>
+          <div class="lampu">BUKA</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Hari</th><th>Tanggal</th><th>Slot kosong</th><th>Status</th></tr>
+          </thead>
+          <tbody id="papan-body"></tbody>
+        </table>
+        <div class="papan-kaki">Jam masuk pit terakhir <strong>18.00</strong>. Bengkel tutup <strong>19.00</strong>, jadi servis panjang lebih enak ambil jam pagi atau siang.</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="bagian-abu" id="booking">
+    <div class="wrap">
+      <h2 class="judul">Booking servis</h2>
+      <p class="sub">Isi urut dari atas. Estimasi selesai dan total di sebelah kanan berubah mengikuti pilihanmu.</p>
+
+      <div class="booking-grid">
+        <div>
+          <div class="langkah">
+            <h3>Pilih hari</h3>
+            <p>Minggu ini kami buka Senin sampai Sabtu. Minggu tutup, mekanik istirahat.</p>
+            <div class="hari-grid" id="hari-grid" role="group" aria-label="Pilih hari"></div>
+          </div>
+
+          <div class="langkah">
+            <h3>Pilih jam masuk pit</h3>
+            <p>Jam yang bertuliskan penuh sudah diambil motor lain, jadi tidak bisa dipilih.</p>
+            <div class="jam-grid" id="jam-grid" role="group" aria-label="Pilih jam masuk pit"></div>
+            <p class="catatan">Istirahat 12.00–13.00. Datang 10 menit sebelum jam booking ya, biar motor langsung naik pit.</p>
+          </div>
+
+          <div class="langkah">
+            <h3>Layanan utama</h3>
+            <p>Harga di bawah sudah termasuk jasa. Kalau ada part yang harus ganti, mekanik info dulu. Tidak langsung kami pasang.</p>
+            <div class="layanan-grid" id="layanan-grid" role="radiogroup" aria-label="Pilih layanan utama"></div>
+          </div>
+
+          <div class="langkah">
+            <h3>Tambahan, kalau perlu</h3>
+            <p>Boleh kosong. Centang saja yang memang dibutuhkan motornya.</p>
+            <div class="tambahan-grid" id="tambahan-grid"></div>
+          </div>
+
+          <div class="langkah">
+            <h3>Data motor</h3>
+            <p>Buat kami kenali motornya pas datang. Plat nomor boleh diisi kalau ingat.</p>
+            <div class="form-grid">
+              <label class="field">
+                <span>Nama <small>(wajib)</small></span>
+                <input type="text" id="nama" autocomplete="name" placeholder="Nama kamu">
+              </label>
+              <label class="field">
+                <span>Motor <small>(wajib)</small></span>
+                <input type="text" id="motor" placeholder="Beat, Vario, NMAX, Supra…">
+              </label>
+              <label class="field">
+                <span>Plat nomor <small>(boleh kosong)</small></span>
+                <input type="text" id="plat" placeholder="B 1234 ABC">
+              </label>
+              <label class="field">
+                <span>Tahun motor <small>(boleh kosong)</small></span>
+                <input type="text" id="tahun" inputmode="numeric" placeholder="2021">
+              </label>
+              <label class="field field-penuh">
+                <span>Keluhan singkat <small>(boleh kosong)</small></span>
+                <textarea id="keluhan" placeholder="Misalnya: tarikan berat pas awal jalan, ada bunyi di CVT."></textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="ringkasan" aria-label="Ringkasan booking">
+          <h3>Ringkasan booking</h3>
+          <p>Cek dulu sebelum disalin.</p>
+          <div class="baris"><span>Hari</span><strong id="r-hari">—</strong></div>
+          <div class="baris"><span>Masuk pit</span><strong class="mono" id="r-masuk">—</strong></div>
+          <div class="baris"><span>Layanan</span><strong id="r-layanan">—</strong></div>
+          <div class="baris"><span>Tambahan</span><strong id="r-tambahan">—</strong></div>
+          <div class="baris"><span>Lama pengerjaan</span><strong class="mono" id="r-durasi">—</strong></div>
+          <div class="baris"><span>Estimasi selesai</span><strong class="mono" id="r-selesai">—</strong></div>
+          <div class="total"><span>Estimasi total</span><strong id="r-total">Rp 0</strong></div>
+          <p class="peringatan" id="peringatan">Estimasi selesai lewat jam tutup 19.00. Lebih aman pilih jam masuk yang lebih awal, atau tanyakan dulu ke bengkel lewat WhatsApp.</p>
+          <button class="btn btn-merah" id="salin" type="button">Salin ringkasan untuk WhatsApp</button>
+          <p class="jujur">Tombol ini menyalin teksnya saja, belum mengirim apa pun. Tempel di WhatsApp bengkel, lalu tunggu balasan kami buat pastikan slotnya masih kosong.</p>
+          <details class="pratinjau">
+            <summary>Lihat teks yang akan disalin</summary>
+            <pre id="pratinjau-teks"></pre>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="info">
+    <div class="wrap">
+      <h2 class="judul">Info bengkel</h2>
+      <p class="sub">Hal yang paling sering ditanyakan sebelum motor masuk pit.</p>
+      <div class="info-grid">
+        <article class="info">
+          <h3>Jam buka</h3>
+          <p class="besar">08.00–19.00</p>
+          <p>Senin sampai Sabtu. Jam masuk pit terakhir 18.00, istirahat 12.00–13.00.</p>
+          <p>Kalau telat lebih dari 15 menit dari jam booking, slotnya kami geser ke antrian berikutnya. Kabari kami saja kalau lagi macet di jalan.</p>
+        </article>
+        <article class="info">
+          <h3>Garansi pengerjaan</h3>
+          <p class="besar">14 hari / 500 km</p>
+          <p>Mana yang tercapai duluan. Berlaku buat pekerjaan yang kami kerjakan dan part yang kami pasang.</p>
+          <p>Kalau keluhan yang sama muncul lagi dalam masa garansi, bawa balik motornya. Kami cek dan bereskan tanpa biaya jasa tambahan.</p>
+        </article>
+        <article class="info">
+          <h3>Pit di bengkel kami</h3>
+          <ul class="pit-list">
+            <li><strong>PIT 1</strong> — servis cepat: oli, rem, ban.</li>
+            <li><strong>PIT 2</strong> — CVT matic dan servis injeksi.</li>
+            <li><strong>PIT 3</strong> — kelistrikan, aki, dan cek menyeluruh.</li>
+          </ul>
+          <p style="margin-top:14px">Pit ditentukan mekanik pas motor datang, mengikuti layanan yang kamu pilih.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian-abu" id="faq">
+    <div class="wrap">
+      <h2 class="judul">Tanya jawab</h2>
+      <p class="sub">Belum ketemu jawabannya? Tulis saja di keluhan pas booking, nanti kami balas di WhatsApp.</p>
+      <div class="faq">
+        <details>
+          <summary>Motor apa saja yang diterima?</summary>
+          <p>Matic, bebek, dan sport harian kami terima, termasuk Beat, Vario, Scoopy, NMAX, Aerox, Supra, Revo, Jupiter, Vixion, dan sekelasnya. Motor listrik bisa untuk rem, ban, dan aki 12 volt; baterai penggeraknya belum kami tangani.</p>
+        </details>
+        <details>
+          <summary>Bisa datang langsung tanpa booking?</summary>
+          <p>Bisa. Motor tetap kami terima selama pit masih ada yang kosong. Bedanya, yang sudah booking masuk pit duluan sesuai jamnya, jadi yang datang langsung ikut antrian setelahnya.</p>
+        </details>
+        <details>
+          <summary>Harga di papan sudah final?</summary>
+          <p>Itu estimasi jasa dan bahan standar sesuai layanan yang dipilih. Kalau pas dibongkar ternyata ada part yang harus ganti, mekanik akan info harga partnya dulu dan menunggu persetujuanmu sebelum dipasang.</p>
+        </details>
+        <details>
+          <summary>Layanan jemput motor bagaimana?</summary>
+          <p>Centang tambahan jemput motor, lalu tulis alamat jemputnya di kolom keluhan. Kami atur jam jemputnya lewat WhatsApp. Biaya jemput tidak menambah waktu di pit, jadi estimasi selesai tetap dihitung dari jam masuk pit.</p>
+        </details>
+        <details>
+          <summary>Kalau estimasi selesai lewat 19.00?</summary>
+          <p>Artinya pengerjaannya kemungkinan tidak beres hari itu juga. Pilih jam masuk yang lebih awal kalau bisa. Kalau memang tidak bisa, kirim saja ringkasannya dan kami balas pilihan jam yang masih masuk akal.</p>
+        </details>
+        <details>
+          <summary>Garansinya berlaku buat apa saja?</summary>
+          <p>Buat pekerjaan yang kami kerjakan dan part yang kami pasang, selama 14 hari atau 500 km, mana yang tercapai duluan. Kerusakan baru di bagian lain yang tidak kami sentuh tidak termasuk, tapi tetap kami bantu cek dulu penyebabnya.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-in">
+    <div>
+      <a class="brand" href="#atas" style="color:#fff">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>Tuntas Motor</span>
+      </a>
+      <p>Bengkel motor buat servis harian. Booking lewat papan jadwal, konfirmasi slot lewat WhatsApp bengkel.</p>
+    </div>
+    <div class="jam-buka">
+      SENIN–SABTU<br>
+      <strong>08.00–19.00</strong><br>
+      MASUK PIT TERAKHIR 18.00
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  var HARI = [
+    { nama: "Senin",  tanggal: "4 Januari 2027",  pendek: "4 Jan" },
+    { nama: "Selasa", tanggal: "5 Januari 2027",  pendek: "5 Jan" },
+    { nama: "Rabu",   tanggal: "6 Januari 2027",  pendek: "6 Jan" },
+    { nama: "Kamis",  tanggal: "7 Januari 2027",  pendek: "7 Jan" },
+    { nama: "Jumat",  tanggal: "8 Januari 2027",  pendek: "8 Jan" },
+    { nama: "Sabtu",  tanggal: "9 Januari 2027",  pendek: "9 Jan" }
+  ];
+
+  var JAM = ["08.00","09.00","10.00","11.00","13.00","14.00","15.00","16.00","17.00","18.00"];
+
+  /* Jam yang sudah penuh per hari. Ganti isinya sesuai jadwal bengkel. */
+  var JAM_PENUH = {
+    "Senin":  ["08.00","10.00","13.00"],
+    "Selasa": ["09.00","14.00"],
+    "Rabu":   ["08.00","11.00","16.00"],
+    "Kamis":  ["10.00","15.00","17.00"],
+    "Jumat":  ["08.00","09.00","13.00","14.00"],
+    "Sabtu":  ["08.00","09.00","10.00","13.00","15.00"]
+  };
+
+  var LAYANAN = [
+    { id:"berkala",    nama:"Servis berkala",     harga:95000,  menit:60,
+      ket:"Cek dan bersihkan filter udara, busi, rem, rantai atau CVT, plus setel yang perlu disetel." },
+    { id:"oli",        nama:"Ganti oli mesin",    harga:75000,  menit:20,
+      ket:"Oli mesin standar dan jasa ganti. Oli lama kami tampung, tidak dibuang sembarangan." },
+    { id:"cvt",        nama:"Servis CVT matic",   harga:125000, menit:45,
+      ket:"Bongkar dan bersihkan CVT, cek roller, van belt, dan kampas ganda." },
+    { id:"rem-ban",    nama:"Rem dan ban",        harga:85000,  menit:40,
+      ket:"Cek kampas rem, minyak rem, tekanan dan kondisi ban, sekalian setel remnya." },
+    { id:"kelistrikan",nama:"Kelistrikan dan aki",harga:90000,  menit:35,
+      ket:"Cek aki, pengisian, lampu, klakson, dan sekring. Aki lemah kami info sebelum ganti." },
+    { id:"injeksi",    nama:"Servis injeksi",     harga:135000, menit:75,
+      ket:"Bersihkan throttle body dan injektor, cek sensor, lalu reset dan tes jalan singkat." }
+  ];
+
+  var TAMBAHAN = [
+    { id:"cuci",   nama:"Cuci motor",  harga:20000, menit:20,
+      ket:"Cuci bodi dan kolong setelah servis selesai." },
+    { id:"gardan", nama:"Oli gardan",  harga:35000, menit:15,
+      ket:"Buat motor matic. Enak sekalian pas CVT dibongkar." },
+    { id:"jemput", nama:"Jemput motor",harga:25000, menit:0,
+      ket:"Kami jemput di alamatmu. Jam jemput diatur lewat WhatsApp." }
+  ];
+
+  var pilihan = {
+    hari: 0,
+    jam: "09.00",
+    layanan: "cvt",
+    tambahan: { gardan: true }
+  };
+
+  function rupiah(n){
+    return "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function jamKeMenit(j){
+    var p = j.split(".");
+    return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+  }
+  function menitKeJam(m){
+    var j = Math.floor(m / 60), s = m % 60;
+    return (j < 10 ? "0" : "") + j + "." + (s < 10 ? "0" : "") + s;
+  }
+  function layananTerpilih(){
+    for (var i = 0; i < LAYANAN.length; i++){
+      if (LAYANAN[i].id === pilihan.layanan) return LAYANAN[i];
+    }
+    return LAYANAN[0];
+  }
+  function tambahanTerpilih(){
+    return TAMBAHAN.filter(function(t){ return pilihan.tambahan[t.id]; });
+  }
+  function totalHarga(){
+    var total = layananTerpilih().harga;
+    tambahanTerpilih().forEach(function(t){ total += t.harga; });
+    return total;
+  }
+  function totalMenit(){
+    var total = layananTerpilih().menit;
+    tambahanTerpilih().forEach(function(t){ total += t.menit; });
+    return total;
+  }
+  function slotKosong(hariNama){
+    return JAM.length - (JAM_PENUH[hariNama] || []).length;
+  }
+
+  var toastTimer = null;
+  function toast(pesan){
+    var el = document.getElementById("toast");
+    el.textContent = pesan;
+    el.classList.add("tampil");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("tampil"); }, 3600);
+  }
+
+  function renderPapan(){
+    var body = document.getElementById("papan-body");
+    body.innerHTML = "";
+    HARI.forEach(function(h, i){
+      var kosong = slotKosong(h.nama);
+      var tr = document.createElement("tr");
+      tr.className = i === pilihan.hari ? "terpilih" : "";
+      tr.setAttribute("tabindex", "0");
+      tr.setAttribute("role", "button");
+      tr.setAttribute("aria-label", "Pilih " + h.nama + " " + h.tanggal + ", " + kosong + " slot kosong");
+      tr.innerHTML =
+        '<td data-label="Hari">' + h.nama.toUpperCase() + "</td>" +
+        '<td data-label="Tanggal">' + h.pendek.toUpperCase() + " 2027</td>" +
+        '<td data-label="Slot kosong">' + kosong + " SLOT</td>" +
+        '<td data-label="Status"><span class="status ' + (kosong <= 5 ? "ramai" : "ada") + '">' +
+          (kosong <= 5 ? "MULAI RAMAI" : "MASIH ADA") + "</span></td>";
+      function pilih(){
+        pilihHari(i);
+        document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+      }
+      tr.addEventListener("click", pilih);
+      tr.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pilih(); }
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  function renderHari(){
+    var grid = document.getElementById("hari-grid");
+    grid.innerHTML = "";
+    HARI.forEach(function(h, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "hari" + (i === pilihan.hari ? " terpilih" : "");
+      b.setAttribute("aria-pressed", i === pilihan.hari ? "true" : "false");
+      b.innerHTML = "<strong>" + h.nama + "</strong><span>" + h.tanggal + " · " +
+        slotKosong(h.nama) + " slot kosong</span>";
+      b.addEventListener("click", function(){ pilihHari(i); });
+      grid.appendChild(b);
+    });
+  }
+
+  function pilihHari(i){
+    pilihan.hari = i;
+    var penuh = JAM_PENUH[HARI[i].nama] || [];
+    if (penuh.indexOf(pilihan.jam) !== -1){
+      for (var k = 0; k < JAM.length; k++){
+        if (penuh.indexOf(JAM[k]) === -1){ pilihan.jam = JAM[k]; break; }
+      }
+    }
+    renderSemua();
+  }
+
+  function renderJam(){
+    var grid = document.getElementById("jam-grid");
+    var penuh = JAM_PENUH[HARI[pilihan.hari].nama] || [];
+    grid.innerHTML = "";
+    JAM.forEach(function(j){
+      var habis = penuh.indexOf(j) !== -1;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "jam" + (j === pilihan.jam && !habis ? " terpilih" : "");
+      b.disabled = habis;
+      b.setAttribute("aria-pressed", j === pilihan.jam && !habis ? "true" : "false");
+      b.setAttribute("aria-label", habis ? "Jam " + j + ", sudah penuh" : "Jam " + j + ", masih kosong");
+      b.innerHTML = j + "<small>" + (habis ? "penuh" : "kosong") + "</small>";
+      b.addEventListener("click", function(){
+        pilihan.jam = j;
+        renderSemua();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function renderLayanan(){
+    var grid = document.getElementById("layanan-grid");
+    grid.innerHTML = "";
+    LAYANAN.forEach(function(l){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "layanan" + (l.id === pilihan.layanan ? " terpilih" : "");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", l.id === pilihan.layanan ? "true" : "false");
+      b.innerHTML =
+        '<span class="layanan-atas"><strong>' + l.nama + '</strong>' +
+        '<span class="harga">' + rupiah(l.harga) + "</span></span>" +
+        "<p>" + l.ket + "</p>" +
+        '<span class="durasi">± ' + l.menit + " menit di pit</span>";
+      b.addEventListener("click", function(){
+        pilihan.layanan = l.id;
+        renderSemua();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function renderTambahan(){
+    var grid = document.getElementById("tambahan-grid");
+    grid.innerHTML = "";
+    TAMBAHAN.forEach(function(t){
+      var label = document.createElement("label");
+      label.className = "tambahan" + (pilihan.tambahan[t.id] ? " terpilih" : "");
+      var waktu = t.menit > 0 ? "+ " + t.menit + " menit" : "tidak menambah waktu pit";
+      label.innerHTML =
+        '<input type="checkbox" ' + (pilihan.tambahan[t.id] ? "checked" : "") + ">" +
+        "<span><strong>" + t.nama + "</strong><span>" + t.ket + "</span>" +
+        '<span class="harga">' + rupiah(t.harga) + " · " + waktu + "</span></span>";
+      label.querySelector("input").addEventListener("change", function(e){
+        pilihan.tambahan[t.id] = e.target.checked;
+        renderSemua();
+      });
+      grid.appendChild(label);
+    });
+  }
+
+  function teksRingkasan(){
+    var h = HARI[pilihan.hari];
+    var nama = document.getElementById("nama").value.trim();
+    var motor = document.getElementById("motor").value.trim();
+    var plat = document.getElementById("plat").value.trim();
+    var tahun = document.getElementById("tahun").value.trim();
+    var keluhan = document.getElementById("keluhan").value.trim();
+    var tambahan = tambahanTerpilih();
+    var selesai = menitKeJam(jamKeMenit(pilihan.jam) + totalMenit());
+
+    var baris = [
+      "Halo Tuntas Motor, saya mau booking servis.",
+      "",
+      "Nama: " + (nama || "-"),
+      "Motor: " + (motor || "-") + (tahun ? " (" + tahun + ")" : "") + (plat ? " · " + plat : ""),
+      "Hari/tanggal: " + h.nama + ", " + h.tanggal,
+      "Jam masuk pit: " + pilihan.jam,
+      "Layanan: " + layananTerpilih().nama,
+      "Tambahan: " + (tambahan.length ? tambahan.map(function(t){ return t.nama; }).join(", ") : "tidak ada"),
+      "Estimasi selesai: " + selesai,
+      "Estimasi total: " + rupiah(totalHarga())
+    ];
+    if (keluhan) baris.push("Keluhan: " + keluhan);
+    baris.push("", "Mohon dicek slotnya masih kosong atau tidak. Terima kasih.");
+    return baris.join("\n");
+  }
+
+  function renderRingkasan(){
+    var h = HARI[pilihan.hari];
+    var tambahan = tambahanTerpilih();
+    var selesaiMenit = jamKeMenit(pilihan.jam) + totalMenit();
+    document.getElementById("r-hari").textContent = h.nama + ", " + h.tanggal;
+    document.getElementById("r-masuk").textContent = pilihan.jam;
+    document.getElementById("r-layanan").textContent = layananTerpilih().nama;
+    document.getElementById("r-tambahan").textContent =
+      tambahan.length ? tambahan.map(function(t){ return t.nama; }).join(", ") : "Tidak ada";
+    document.getElementById("r-durasi").textContent = "± " + totalMenit() + " menit";
+    document.getElementById("r-selesai").textContent = menitKeJam(selesaiMenit);
+    document.getElementById("r-total").textContent = rupiah(totalHarga());
+    document.getElementById("peringatan").className =
+      "peringatan" + (selesaiMenit > jamKeMenit("19.00") ? " tampil" : "");
+    document.getElementById("pratinjau-teks").textContent = teksRingkasan();
+  }
+
+  function renderSemua(){
+    renderPapan();
+    renderHari();
+    renderJam();
+    renderLayanan();
+    renderTambahan();
+    renderRingkasan();
+  }
+
+  ["nama","motor","plat","tahun","keluhan"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", renderRingkasan);
+  });
+
+  document.getElementById("salin").addEventListener("click", function(){
+    var nama = document.getElementById("nama");
+    var motor = document.getElementById("motor");
+    if (!nama.value.trim() || !motor.value.trim()){
+      toast("Isi nama dan motornya dulu ya, biar kami tahu motor siapa yang mau masuk pit.");
+      (!nama.value.trim() ? nama : motor).focus();
+      return;
+    }
+    var teks = teksRingkasan();
+    function berhasil(){
+      toast("Ringkasan tersalin. Tempel di WhatsApp bengkel, lalu tunggu balasan kami buat pastikan slotnya.");
+    }
+    function gagal(){
+      toast("Browser menolak menyalin otomatis. Buka “Lihat teks yang akan disalin”, lalu salin manual dari situ.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(teks).then(berhasil, function(){
+        salinCadangan(teks) ? berhasil() : gagal();
+      });
+    } else {
+      salinCadangan(teks) ? berhasil() : gagal();
+    }
+  });
+
+  function salinCadangan(teks){
+    var ta = document.createElement("textarea");
+    ta.value = teks;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  renderSemua();
+</script>
+</body>
+</html>
